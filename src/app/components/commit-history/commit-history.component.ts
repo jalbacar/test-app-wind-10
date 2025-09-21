@@ -5,7 +5,7 @@ import { MatListModule } from '@angular/material/list';
 import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
 import { DevopsService } from '../../services/devops.service';
-import { FormatDatePipe } from '../../pipes/format-date.pipe';
+import { FormatDateTimePipe } from '../../pipes/format-datetime.pipe';
 import { Commit } from '../../models';
 
 @Component({
@@ -17,7 +17,7 @@ import { Commit } from '../../models';
     MatListModule,
     MatIconModule,
     MatChipsModule,
-    FormatDatePipe,
+    FormatDateTimePipe,
   ],
   template: `
     <div class="commit-history-container">
@@ -33,7 +33,7 @@ import { Commit } from '../../models';
                 <div class="commit-message">{{ commit.message }}</div>
                 <div class="commit-meta">
                   <span class="author">{{ commit.author }}</span>
-                  <span class="date">{{ commit.date | formatDate }}</span>
+                  <span class="date">{{ commit.date | formatDateTime }}</span>
                 </div>
               </div>
               

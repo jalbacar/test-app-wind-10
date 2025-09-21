@@ -1,3 +1,5 @@
+import type { ReviewTimestamps } from './review-history.interface';
+
 export interface Commit {
   id: string;
   author: string;
@@ -13,7 +15,7 @@ export interface TeamMember {
   avatar?: string;
 }
 
-export interface CodeReview {
+export interface CodeReview extends ReviewTimestamps {
   id: string;
   title: string;
   author: string;
@@ -27,6 +29,7 @@ export interface Comment {
   content: string;
   line?: number;
   file?: string;
+  timestamp: Date;
 }
 
 export interface DevOpsData {

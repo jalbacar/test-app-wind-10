@@ -1,6 +1,7 @@
 import { Injectable } from '@angular/core';
 import { Observable, of } from 'rxjs';
 import { Commit, TeamMember, CodeReview, Comment } from '../models';
+import { ReviewStatusChange } from '../models/review-history.interface';
 
 @Injectable({
   providedIn: 'root',
@@ -63,6 +64,15 @@ export class DevopsService {
       title: 'Implementar autenticación JWT',
       author: 'Carlos López',
       status: 'pending',
+      createdAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
+      updatedAt: new Date(Date.now() - 12 * 60 * 60 * 1000),
+      statusHistory: [
+        {
+          status: 'pending',
+          timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000),
+          updatedBy: 'Carlos López'
+        }
+      ],
       comments: [
         {
           id: '1',
@@ -70,6 +80,7 @@ export class DevopsService {
           content: 'Revisar la validación de tokens en el middleware',
           line: 45,
           file: 'auth.service.ts',
+          timestamp: new Date(Date.now() - 12 * 60 * 60 * 1000)
         },
       ],
     },
@@ -78,11 +89,26 @@ export class DevopsService {
       title: 'Optimizar consultas de base de datos',
       author: 'Ana García',
       status: 'approved',
+      createdAt: new Date(Date.now() - 48 * 60 * 60 * 1000),
+      updatedAt: new Date(Date.now() - 24 * 60 * 60 * 1000),
+      statusHistory: [
+        {
+          status: 'pending',
+          timestamp: new Date(Date.now() - 48 * 60 * 60 * 1000),
+          updatedBy: 'Ana García'
+        },
+        {
+          status: 'approved',
+          timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000),
+          updatedBy: 'María Rodríguez'
+        }
+      ],
       comments: [
         {
           id: '2',
           author: 'María Rodríguez',
           content: 'Excelente optimización, mejora significativa en performance',
+          timestamp: new Date(Date.now() - 24 * 60 * 60 * 1000)
         },
       ],
     },
@@ -103,14 +129,28 @@ export class DevopsService {
   addComment(reviewId: string, comment: Comment): void {
     const review = this.mockCodeReviews.find(r => r.id === reviewId);
     if (review) {
+      comment.timestamp = new Date();
       review.comments.push(comment);
+      review.updatedAt = new Date();
     }
   }
 
-  updateReviewStatus(reviewId: string, status: 'pending' | 'approved' | 'rejected'): void {
+  updateReviewStatus(reviewId: string, status: 'pending' | 'approved' | 'rejected', updatedBy: string): void {
     const review = this.mockCodeReviews.find(r => r.id === reviewId);
     if (review) {
+      const now = new Date();
       review.status = status;
+      review.updatedAt = now;
+      review.statusHistory.push({
+        status,
+        timestamp: now,
+        updatedBy
+      });
     }
+  }
+
+  getReviewHistory(reviewId: string): Observable<ReviewStatusChange[]> {
+    const review = this.mockCodeReviews.find(r => r.id === reviewId);
+    return of(review?.statusHistory || []);
   }
 }

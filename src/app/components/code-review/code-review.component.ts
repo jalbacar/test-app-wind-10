@@ -160,14 +160,17 @@ export class CodeReviewComponent implements OnInit {
     return `status-${status}`;
   }
 
+  // TODO: Reemplazar con el usuario actual cuando se implemente la autenticación
+  private currentUser = 'Juan Martínez';
+
   approveReview(reviewId: string): void {
-    this.devopsService.updateReviewStatus(reviewId, 'approved');
+    this.devopsService.updateReviewStatus(reviewId, 'approved', this.currentUser);
     this.loadCodeReviews();
     this.notificationService.showSuccess('Revisión aprobada correctamente');
   }
 
   rejectReview(reviewId: string): void {
-    this.devopsService.updateReviewStatus(reviewId, 'rejected');
+    this.devopsService.updateReviewStatus(reviewId, 'rejected', this.currentUser);
     this.loadCodeReviews();
     this.notificationService.showError('Revisión rechazada');
   }
