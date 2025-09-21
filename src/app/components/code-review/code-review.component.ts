@@ -1,10 +1,12 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { RejectConfirmationDialogComponent } from '../dialogs/reject-confirmation/reject-confirmation-dialog.component';
 import { DevopsService } from '../../services/devops.service';
 import { NotificationService } from '../../services/notification.service';
 import { CodeReview } from '../../models';
@@ -19,6 +21,7 @@ import { CodeReview } from '../../models';
     MatButtonModule,
     MatIconModule,
     MatDividerModule,
+    MatDialogModule,
   ],
   template: `
     <div class="code-review-container">
@@ -170,8 +173,20 @@ export class CodeReviewComponent implements OnInit {
   }
 
   rejectReview(reviewId: string): void {
-    this.devopsService.updateReviewStatus(reviewId, 'rejected', this.currentUser);
-    this.loadCodeReviews();
-    this.notificationService.showError('Revisión rechazada');
+    const dialog = inject(MatDialog);
+    
+    const dialogRef = dialog.open(RejectConfirmationDialogComponent, {
+      width: '400px',
+      disableClose: true,
+      autoFocus: false
+    });
+
+    dialogRef.afterClosed().subscribe(confirmed => {
+      if (confirmed) {
+        this.devopsService.updateReviewStatus(reviewId, 'rejected', this.currentUser);
+        this.loadCodeReviews();
+        this.notificationService.showError('Revisión rechazada');
+      }
+    });
   }
 }
